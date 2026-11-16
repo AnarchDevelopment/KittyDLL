@@ -1,8 +1,8 @@
-<div align="center">
+# KittyDLL
 
 <img src="assets/RepoBG.png" alt="KittyDLL banner" width="100%" />
 
-**A legit utility mod for Minecraft: Windows 10 Edition — Bedrock `0.15.10.0` (x64, DX11).**
+A utility client for Minecraft: Windows 10 Edition (Bedrock), build `0.15.10.0`.
 
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C?style=flat-square&logo=c%2B%2B&logoColor=white)](https://en.cppreference.com/w/cpp/20)
 [![DirectX 11](https://img.shields.io/badge/DirectX-11-68217A?style=flat-square)](https://learn.microsoft.com/windows/win32/direct3d11/dx-graphics-overviews)
@@ -12,213 +12,269 @@
 [![License](https://img.shields.io/badge/License-ADPSL--1.1-red?style=flat-square)](LICENSE)
 [![Version](https://img.shields.io/badge/Version-1.1.0-brightgreen?style=flat-square)](#)
 
-</div>
-
 ---
 
 ## Overview
 
-**KittyDLL** is an injected DirectX 11 overlay and module framework for **Minecraft: Windows 10 Edition (Bedrock) build `0.15.10.0`**. It provides a glass-styled in-game menu, a HUD editor, keybind management and named configs — all built on a game SDK pinned to that exact build.
+KittyDLL is a DLL-based client for Minecraft: Windows 10 Edition `0.15.10.0`. It uses a DirectX 11 overlay for its interface and provides a collection of HUD, visual, cosmetic and utility modules.
 
-The client is deliberately **legit-only**. It does not ship combat or movement exploits: no reach, hitbox, knockback, criticals, timer, velocity or fly. Everything here is HUD, cosmetics, quality-of-life and social/utility tooling that a player could reasonably want while still playing the game normally.
+The project includes:
 
-> **Scripting:** KittyDLL ships without the Luau runtime and does not execute scripts. For scripting, the original **AzyreDLL** version is the recommended build — not KittyDLL.
+- An ImGui-based in-game interface.
+- A module system with individual settings and keybinds.
+- A customizable HUD with persistent layouts.
+- Theme and configuration management.
+- Chat commands for managing modules and settings.
+- A game SDK targeting Bedrock `0.15.10.0`.
 
-> **Disclaimer:** KittyDLL is intended for educational and research purposes. Use it at your own risk and in compliance with the terms of service of any platform you connect to. The SDK reads build-specific offsets, so it only works on Bedrock `0.15.10.0`.
+KittyDLL focuses on client-side utilities and visual modifications. It does not include combat or movement cheats such as reach, velocity, fly or aim assistance.
 
----
+**Scripting:** KittyDLL includes a Luau runtime. For users primarily interested in scripting, the original AzyreDLL build is recommended.
+
+**Compatibility:** The SDK relies on build-specific offsets and structures. Other Minecraft versions are not supported.
 
 ## Table of Contents
 
 - [Overview](#overview)
-- [Feature Highlights](#feature-highlights)
+- [Features](#features)
 - [Interface](#interface)
 - [Modules](#modules)
-- [Dot-Commands](#dot-commands)
+- [Commands](#commands)
 - [Project Structure](#project-structure)
 - [Building](#building)
-- [Configuration & Files](#configuration--files)
-- [Legit Policy](#legit-policy)
+- [Configuration and Storage](#configuration-and-storage)
+- [Project Scope](#project-scope)
 - [License](#license)
 
 ---
 
-## Feature Highlights
+## Features
 
-| Area | What you get |
-|------|--------------|
-| **Overlay** | DirectX 11 Present hook, ImGui menu and HUD drawn over the game, GPU-accurate acrylic/glass blur |
-| **Modules** | 38 self-contained modules with per-module settings sheets, keybinds and animated toggles |
-| **HUD** | Editable HUD layout (drag + scale handle), positions persisted to `hud.json` |
-| **Themes** | Presets including the default **Kitty and Amatayakul** red→pink gradient, plus per-element colour control |
-| **Configs** | Named presets saved to the client folder, created/loaded/deleted from the Configs tab |
-| **Diagnostics** | Rolling file log, module error isolation, FPS and game-state readouts in the Info tab |
-
----
+| Component | Description |
+|---|---|
+| Rendering | DirectX 11 Present hook, ImGui rendering and background blur |
+| Module system | 38 modules with individual settings and keybind support |
+| HUD editor | Movable and resizable HUD elements with saved positions |
+| Themes | Built-in themes, custom accent colors and per-element styling |
+| Configurations | Save, load and manage named configuration presets |
+| Logging | File-based diagnostics and module error handling |
+| Game information | FPS and game-state information in the Info tab |
 
 ## Interface
 
-One style only — **Regular** — ported from the legacy KittyDLL UI:
+KittyDLL currently uses the **Regular** interface style, based on the original KittyDLL UI.
 
-- Header with the `Amatayakul │ Kitty` logo row and the `Modules` / `Configs` / `Info` tabs.
-- Module grid with per-module icon, search box, settings gear and gradient toggle switch.
-- Settings sheets, config panels and HUD widgets share the same translucent card treatment.
-- A one-shot loading splash with fade in/out and a `KittyDLL loaded!` greeting on inject.
+The interface contains three main sections:
 
-Press **INSERT** to toggle the menu. Right-click a module card to bind a key. With the menu open the HUD can be dragged and scaled in place.
+- **Modules:** Browse, search and configure installed modules.
+- **Configs:** Manage saved configurations.
+- **Info:** View client and game information.
+
+Additional interface features include:
+
+- Module cards with icons, settings buttons and toggle switches.
+- Individual module settings panels.
+- A customizable HUD editor.
+- A loading screen displayed during initialization.
+
+### Controls
+
+| Input | Action |
+|---|---|
+| `INSERT` | Open or close the menu |
+| Right-click module | Configure its keybind |
+| Left-click and drag HUD element | Change its position |
+| Drag HUD scale handle | Resize the element |
 
 ---
 
 ## Modules
 
-Registered statically with `MC_REGISTER_MODULE`; lifecycle hooks (`onEnable`, `onTick`, `onFrame`, `onRender`, `onShutdown`) are guarded so a faulty module is disabled instead of taking the process down.
+Modules are registered through `MC_REGISTER_MODULE` and managed by the module manager.
+
+Each module can implement lifecycle callbacks such as `onEnable`, `onTick`, `onFrame`, `onRender` and `onShutdown`.
+
+Module execution is isolated so that an exception in one module does not bring down the entire client.
 
 ### Movement (1)
 
 | Module | Description |
-|--------|-------------|
-| **AutoSprint** | Automatically sprints |
+|---|---|
+| AutoSprint | Automatically enables sprinting |
 
 ### Visuals (26)
 
 | Module | Description |
-|--------|-------------|
-| **AmbientParticles** | Ambient particles floating around you |
-| **Animations** | Swing timing, item transforms and the sword block pose |
-| **ArrayList** | On-screen list of enabled modules (multiple styles) |
-| **Cosmetics** | Wings and halo on players |
-| **Crosshair** | Custom crosshair |
-| **FreeLook** | Look around while keeping the player facing unchanged |
-| **FullBright** | Maximum brightness in dark areas |
-| **HUD** | On-screen player statistics |
-| **Keystrokes** | Animated WASD/mouse key display — modern or legacy style, with CPS and X/U click counting |
-| **MotionBlur** | Ghost-frame motion blur |
-| **NameProtect** | Replaces your name in-game (streaming-friendly) |
-| **NameTags** | Floating name tags with health |
-| **NoHurtCam** | Disables the hurt camera shake |
-| **Notifications** | On-screen notifications |
-| **PlaceHighlights** | Fading highlight on blocks you place |
-| **PlayerList** | TAB-style player overlay with heads, health bars and gradient highlighting |
-| **PotionHUD** | Animated active-effects display with effect sprites |
-| **Radar** | 2D radar with nearby players and friends |
-| **SessionStats** | Session statistics panel |
-| **Spotify** | "Now playing" widget (OAuth + album art) |
-| **TargetHUD** | Information card for the last player you hit |
-| **Trail** | Leaves a trail behind the player |
-| **Trajectories** | Predicts the arc of a thrown/held projectile |
-| **Watermark** | Client watermark (KittyDLL Mode, Solstice, Rise) |
-| **Waypoints** | Saveable points of interest with per-server profiles and labels |
-| **Zoom** | Smooth scroll-adjustable zoom |
+|---|---|
+| AmbientParticles | Renders ambient particles around the player |
+| Animations | Controls swing timing, item transforms and sword blocking animations |
+| ArrayList | Displays enabled modules in a configurable list |
+| Cosmetics | Adds cosmetic wings and halos to players |
+| Crosshair | Replaces the default crosshair |
+| FreeLook | Allows camera movement without changing the player's facing direction |
+| FullBright | Increases brightness in dark areas |
+| HUD | Displays player statistics |
+| Keystrokes | Displays keyboard and mouse inputs, including CPS |
+| MotionBlur | Applies frame-based motion blur |
+| NameProtect | Replaces the local player's displayed name |
+| NameTags | Displays player names and health |
+| NoHurtCam | Disables the hurt camera effect |
+| Notifications | Displays client notifications |
+| PlaceHighlights | Highlights recently placed blocks |
+| PlayerList | Displays a custom player list with heads and health bars |
+| PotionHUD | Displays active potion effects |
+| Radar | Displays nearby players and friends |
+| SessionStats | Displays session statistics |
+| Spotify | Displays currently playing Spotify tracks, including album artwork |
+| TargetHUD | Displays information about the last player hit |
+| Trail | Renders a trail behind the player |
+| Trajectories | Displays predicted projectile trajectories |
+| Watermark | Displays a configurable client watermark |
+| Waypoints | Saves locations with labels and per-server profiles |
+| Zoom | Provides adjustable camera zoom |
 
-### Misc (9)
+### Miscellaneous (9)
 
 | Module | Description |
-|--------|-------------|
-| **AntiAFK** | Prevents inactivity kicks |
-| **AntiBot** | Filters bots/NPCs/holograms from player lists |
-| **Friends** | Friend list management (middle-click to toggle) |
-| **IRC** | In-game bridge to an IRC channel |
-| **Killsults** | Sends a message after every kill detected nearby |
-| **PlayerNotifier** | Join/leave/death/under-attack alerts |
-| **SkinStealer** | Saves loaded player skins as PNG files |
-| **Spammer** | Chat message rotation |
-| **UnlockFPS** | Removes the frame rate cap |
+|---|---|
+| AntiAFK | Prevents inactivity detection |
+| AntiBot | Filters bots, NPCs and holograms from player lists |
+| Friends | Manages a local friend list |
+| IRC | Provides an in-game IRC connection |
+| Killsults | Sends a configured message when a nearby kill is detected |
+| PlayerNotifier | Notifies about player joins, leaves, deaths and attacks |
+| SkinStealer | Saves loaded player skins as PNG files |
+| Spammer | Sends messages from a configurable rotation |
+| UnlockFPS | Removes the game's frame rate limit |
 
 ### Interface (2)
 
 | Module | Description |
-|--------|-------------|
-| **Interface** | Appearance settings (theme preset, accent colours, font, rounding, spacing, splash) |
-| **Chat** | Replaces the vanilla chat with a custom history panel |
+|---|---|
+| Interface | Configures themes, colors, fonts, rounding, spacing and the loading screen |
+| Chat | Replaces the vanilla chat with a custom history panel |
 
 ---
 
-## Dot-Commands
+## Commands
 
-Entered in chat with a configurable prefix (default `.`):
+Commands are entered through the in-game chat. The default prefix is `.` and can be changed.
 
 | Command | Description |
-|---------|-------------|
-| `.bind <module> <key>` | Bind a key to a module |
-| `.binds` | List all active keybinds |
-| `.config <save\|load\|list> [name]` | Manage configuration presets |
-| `.friend <add\|remove\|list> [name]` | Manage the friend list |
-| `.help` | Show available commands |
-| `.irc <join\|leave\|msg\|nick>` | IRC bridge control |
-| `.prefix <char>` | Change the command prefix |
-| `.skin steal <player\|all>` | Save loaded player skins as PNGs |
-| `.toggle <module>` | Toggle a module on/off |
+|---|---|
+| `.bind <module> <key>` | Assigns a keybind to a module |
+| `.binds` | Lists configured keybinds |
+| `.config <save\|load\|list> [name]` | Manages configuration presets |
+| `.friend <add\|remove\|list> [name]` | Manages the friend list |
+| `.help` | Lists available commands |
+| `.irc <join\|leave\|msg\|nick>` | Controls the IRC connection |
+| `.prefix <char>` | Changes the command prefix |
+| `.skin steal <player\|all>` | Saves loaded player skins |
+| `.toggle <module>` | Enables or disables a module |
 
 ---
 
 ## Project Structure
 
-```
+The project is organized into separate components for the game SDK, rendering, interface, modules and supporting systems.
+
+```text
 Base/
-├── build.ps1              PowerShell build (CMake configure + build, DLL-lock handling)
-├── CMakeLists.txt         Build definition, FetchContent dependencies
-├── resources/             RC file, UI PNGs (logos, backgrounds, module icons)
-├── src/
-│   ├── Commands/          Dot-commands (bind, binds, config, friend, help, irc, prefix, skin, toggle)
-│   ├── Config/            JSON configuration, presets, global settings, base-directory resolution
-│   ├── Features/          ECS, friends, bot filter, smoothing, raycasting, world chunks, HUD registry
-│   ├── Framework/         Hooking, memory, logging, math, sound, compat layer
-│   ├── GUI/               Menu (Regular style), widgets, theme, splash
-│   ├── Input/             Input system, wheel/mouse hooks, keybinds
-│   ├── Modules/           Feature modules (Movement / Visuals / Misc / Interface)
-│   ├── Networking/        IRC bridge and Spotify service
-│   ├── Render/            DX11 Present hook, BlurHelper, EffectSprites, ResourceSprites, D2D
-│   ├── SDK/               Game SDK pinned to Bedrock 0.15.10.0
-│   │   ├── Client/        Client, camera view, move input
-│   │   ├── Core/          Game facade and runtime discovery
-│   │   ├── Entity/        Actor and LocalPlayer
-│   │   ├── World/         Level, blocks, block sources
-│   │   ├── Gameplay/      GameMode and effects
-│   │   ├── Inventory/     Inventory and item instances
-│   │   ├── Network/       Packet definitions (TextPacket, etc.)
-│   │   ├── UI/            Chat and chat hooks
-│   │   └── Engine/        Memory patches, offsets, vtables
-│   └── DllMain.cpp        Bootstrap, logging, window title
-└── ...
+├── build.ps1
+├── CMakeLists.txt
+├── resources/
+│   └── UI assets, icons, logos and backgrounds
+└── src/
+    ├── Commands/
+    │   └── Chat commands
+    ├── Config/
+    │   └── Configuration and preset management
+    ├── Features/
+    │   └── ECS, friends, raycasting, HUD registry and game features
+    ├── Framework/
+    │   └── Hooks, memory, logging, math and compatibility
+    ├── GUI/
+    │   └── Menu, widgets, themes and loading screen
+    ├── Input/
+    │   └── Keyboard, mouse and keybind handling
+    ├── Modules/
+    │   └── Movement, Visuals, Misc and Interface
+    ├── Networking/
+    │   └── IRC and Spotify integration
+    ├── Render/
+    │   └── DirectX 11, blur, sprites and Direct2D
+    ├── SDK/
+    │   └── Minecraft Bedrock 0.15.10.0 SDK
+    │       ├── Client/
+    │       ├── Core/
+    │       ├── Entity/
+    │       ├── World/
+    │       ├── Gameplay/
+    │       ├── Inventory/
+    │       ├── Network/
+    │       ├── UI/
+    │       └── Engine/
+    └── DllMain.cpp
 ```
 
-Design rules kept throughout:
+### Architecture
 
-| Rule | Enforcement |
-|------|-------------|
-| **Modules never touch raw offsets** | Everything goes through `SDK/Core/Game` or the ECS in `Features/` |
-| **Fail-safe isolation** | `ModuleManager` guards every dispatch; a throwing module is disabled |
-| **Thread discipline** | Commands are queued off-thread and drained on the Present thread |
-| **Portable toolchains** | MSVC-only SEH is remapped by `Framework/Compat.hpp`; clang-cl and MinGW must still compile |
+A few rules guide the implementation:
+
+| Area | Approach |
+|---|---|
+| SDK access | Modules access game functionality through `SDK/Core/Game` or the ECS rather than directly reading raw offsets |
+| Error handling | Module callbacks are guarded by `ModuleManager`; failing modules are disabled |
+| Threading | Commands are queued and processed on the DirectX Present thread |
+| Compiler compatibility | Platform-specific code is isolated in `Framework/Compat.hpp` |
 
 ---
 
 ## Building
 
-### Prerequisites
+### Requirements
 
-- **Windows 10 or 11 (x64)**
-- **CMake 3.25+**
-- **Windows SDK** with C++/WinRT headers (MSVC builds)
-- An x64 C++ toolchain: **Visual Studio 2022/2026 (MSVC)** — recommended — or **clang-cl** / **MinGW-w64** for compile validation
+- Windows 10 or 11 (x64).
+- CMake 3.25 or newer.
+- Windows SDK with C++/WinRT headers for MSVC builds.
+- An x64 C++ toolchain:
+  - Visual Studio 2022/2026 (MSVC) — recommended.
+  - clang-cl.
+  - MinGW-w64.
 
-All third-party dependencies (Dear ImGui, MinHook, nlohmann/json, SoLoud, EnTT) are fetched by CMake `FetchContent`; nothing is vendored.
+Third-party dependencies are downloaded through CMake `FetchContent` during configuration:
 
-### Quick build (PowerShell)
+- Dear ImGui
+- MinHook
+- nlohmann/json
+- SoLoud
+- EnTT
 
-From `Base/`:
+No third-party libraries are vendored in the repository.
+
+### PowerShell build
+
+Run the following commands from `Base/`:
 
 ```powershell
-.\build.ps1                 # Release -> build\Release\KittyDLL.dll
+.\build.ps1                 # Release build
 .\build.ps1 -Config Debug   # Debug build
-.\build.ps1 -Clean          # wipe build\ and reconfigure
-.\build.ps1 -Reconfigure    # re-run CMake only
-.\build.ps1 -Jobs 8         # cap parallel compile jobs
+.\build.ps1 -Clean          # Clean and reconfigure
+.\build.ps1 -Reconfigure    # Reconfigure CMake
+.\build.ps1 -Jobs 8         # Set maximum parallel jobs
 ```
 
-The script configures only when the cache is missing (or on `-Clean` / `-Reconfigure`), detects a DLL still loaded by the game and moves it aside before relinking, then prints elapsed time, size and timestamp.
+The script handles CMake configuration, compilation and DLL locking during rebuilds.
+
+The resulting DLL is located at:
+
+```text
+build/Release/KittyDLL.dll
+```
 
 ### Manual build
+
+Using Visual Studio:
 
 ```powershell
 cmake -S . -B build -G "Visual Studio 18 2026" -A x64
@@ -227,71 +283,79 @@ cmake --build build --config Release --parallel
 
 Alternative toolchains:
 
-```powershell
-# clang-cl
-cmake -B build -G "Visual Studio 18 2026" -A x64 -T ClangCL
+**clang-cl**
 
-# MinGW-w64 (Ninja, single-config)
+```powershell
+cmake -B build -G "Visual Studio 18 2026" -A x64 -T ClangCL
+```
+
+**MinGW-w64**
+
+```powershell
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release `
       -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
 ```
 
-Output: `Base/build/Release/KittyDLL.dll`.
+Release is the recommended configuration for normal use. Debug builds are supported but produce considerably larger binaries.
 
-> `Release` is the supported configuration for playing. `Debug` builds fine but is considerably larger.
+### Running
 
-### Using it
+1. Build `KittyDLL.dll`.
+2. Launch Minecraft: Windows 10 Edition `0.15.10.0`.
+3. Inject the DLL into the game process using your preferred injector.
+4. Press `INSERT` to open the interface.
 
-1. Build the DLL.
-2. Launch **Minecraft: Windows 10 Edition `0.15.10.0`**.
-3. Inject `KittyDLL.dll` into the game process with your loader of choice — the overlay attaches to the DX11 `Present` call.
-4. Press **INSERT** for the menu.
-
-The client stores nothing outside its own data folder, and the game process is never patched on disk (in-memory hooks only).
+The client hooks into DirectX 11's Present call to render its overlay.
 
 ---
 
-## Configuration & Files
+## Configuration and Storage
 
-Runtime state lives in the game package's `LocalState`:
+Runtime files are stored in the Minecraft package's `LocalState` directory.
 
-```
+```text
 %LOCALAPPDATA%\Packages\<Minecraft package>\LocalState\Amatayakul\
 ├── Configs\
-│   ├── default.json     # module states, keybinds, settings
-│   └── settings.json    # global client settings (command prefix, etc.)
-├── Presets\             # named configs created from the Configs tab
-├── Skins\               # PNGs written by SkinStealer / .skin steal
-├── hud.json             # HUD element positions and scale
-└── amatayakul_sdk.log   # diagnostic log
+│   ├── default.json
+│   └── settings.json
+├── Presets\
+├── Skins\
+├── hud.json
+└── amatayakul_sdk.log
 ```
 
-The folder name stays `Amatayakul` for backward compatibility with existing installs. The base path is resolved from the real game package via WinRT at boot and cached on the bootstrap thread; non-MSVC builds fall back to the `RoamingState` path.
+| File / Directory | Contents |
+|---|---|
+| `Configs/` | Default module states, keybinds and global settings |
+| `Presets/` | User-created configuration presets |
+| `Skins/` | PNG files saved by SkinStealer |
+| `hud.json` | HUD positions and scale values |
+| `amatayakul_sdk.log` | Client diagnostic log |
+
+The `Amatayakul` directory name is retained for compatibility with existing installations.
+
+The client resolves the Minecraft package path through WinRT during initialization. Non-MSVC builds use the `RoamingState` fallback.
 
 ---
 
-## Legit Policy
+## Project Scope
 
-KittyDLL is a **legit** utility mod, not a cheat client. The following are intentionally **out of scope** and pull requests adding them will be declined:
+KittyDLL is intended for visual customization, HUD features and general client-side utilities.
 
-- reach, hitbox or hit-registration changes
-- knockback, velocity, timer, fly, speed or scaffold
-- criticals, auto-clickers or aim assistance
-- packet manipulation that alters combat outcomes
-- anything else that changes how the game adjudicates fights
+The following features are outside the project's scope:
 
-What is in scope: HUD, cosmetics, render effects, chat/social utilities, automation of *non-combat* actions and quality-of-life input helpers.
+- Reach, hitbox and hit-registration modifications.
+- Knockback, velocity, timer, fly, speed and scaffold.
+- Criticals, auto-clickers and aim assistance.
+- Packet manipulation intended to alter combat outcomes.
+- Other modifications that interfere with how the game processes combat.
+
+Contributions involving HUD improvements, rendering, cosmetics, chat, social features and non-combat utilities are within scope.
 
 ---
 
 ## License
 
-Source-available under the **an4rch Development Public Source License (ADPSL) v1.1**. See [LICENSE](LICENSE) for the full terms.
+KittyDLL is distributed under the **an4rch Development Public Source License (ADPSL) v1.1**.
 
----
-
-<div align="center">
-
-**KittyDLL** — a cute witch, a blur pipeline and 38 legit modules for Bedrock `0.15.10.0`.
-
-</div>
+See [LICENSE](LICENSE) for the full license terms.
