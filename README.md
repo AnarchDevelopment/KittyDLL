@@ -2,8 +2,6 @@
 
 <img src="assets/RepoBG.png" alt="KittyDLL banner" width="100%" />
 
-# KittyDLL
-
 **A legit utility mod for Minecraft: Windows 10 Edition — Bedrock `0.15.10.0` (x64, DX11).**
 
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C?style=flat-square&logo=c%2B%2B&logoColor=white)](https://en.cppreference.com/w/cpp/20)
