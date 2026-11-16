@@ -90,22 +90,9 @@ Additional interface features include:
 
 ## Modules
 
-Modules are registered through `MC_REGISTER_MODULE` and managed by the module manager.
-
-Each module can implement lifecycle callbacks such as `onEnable`, `onTick`, `onFrame`, `onRender` and `onShutdown`.
-
-Module execution is isolated so that an exception in one module does not bring down the entire client.
-
-### Movement (1)
-
 | Module | Description |
 |---|---|
 | AutoSprint | Automatically enables sprinting |
-
-### Visuals (26)
-
-| Module | Description |
-|---|---|
 | AmbientParticles | Renders ambient particles around the player |
 | Animations | Controls swing timing, item transforms and sword blocking animations |
 | ArrayList | Displays enabled modules in a configurable list |
@@ -125,18 +112,13 @@ Module execution is isolated so that an exception in one module does not bring d
 | PotionHUD | Displays active potion effects |
 | Radar | Displays nearby players and friends |
 | SessionStats | Displays session statistics |
-| Spotify | Displays currently playing Spotify tracks, including album artwork |
+| Spotify | Displays currently playing Spotify tracks |
 | TargetHUD | Displays information about the last player hit |
 | Trail | Renders a trail behind the player |
 | Trajectories | Displays predicted projectile trajectories |
 | Watermark | Displays a configurable client watermark |
 | Waypoints | Saves locations with labels and per-server profiles |
 | Zoom | Provides adjustable camera zoom |
-
-### Miscellaneous (9)
-
-| Module | Description |
-|---|---|
 | AntiAFK | Prevents inactivity detection |
 | AntiBot | Filters bots, NPCs and holograms from player lists |
 | Friends | Manages a local friend list |
@@ -146,15 +128,8 @@ Module execution is isolated so that an exception in one module does not bring d
 | SkinStealer | Saves loaded player skins as PNG files |
 | Spammer | Sends messages from a configurable rotation |
 | UnlockFPS | Removes the game's frame rate limit |
-
-### Interface (2)
-
-| Module | Description |
-|---|---|
-| Interface | Configures themes, colors, fonts, rounding, spacing and the loading screen |
+| Interface | Configures themes, colors, fonts and UI appearance |
 | Chat | Replaces the vanilla chat with a custom history panel |
-
----
 
 ## Commands
 
